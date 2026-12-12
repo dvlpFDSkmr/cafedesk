@@ -3,19 +3,34 @@ import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // The server can't trust what comes in. Anyone can send anything. Check at the door, so bad data never reaches the kitchen.
   if (req.method === "POST") {
     const { name, price, category, stock } = req.body;
 
-    if (!name || price === undefined) {
-      return res.status(400).json({ error: "name and price are required" });
+    if (typeof name !== "string" || name.trim() === "") {
+      return res.status(400).json({ error: "name must be non-empty text" });
+    }
+
+    if (typeof price !== "number" || price <= 0) {
+      return res.status(400).json({ error: "price must be a number greater than 0" });
+    }
+
+    const allowed = Object.values(Category) as string[];
+    if (category !== undefined && !allowed.includes(String(category))) {
+      return res.status(400).json({ error: "category must be drink, snack or dessert" });
     }
 
     try {
       const item = await prisma.menuItem.create({
-        data: { name, price, category: category || "drink", stock: stock ?? 20 },
+        data: {
+          name: name.trim(),
+          price,
+          category: (category as Category) ?? Category.drink,
+          stock: stock ?? 20,
+        },
       });
 
-      console.log("[menu] created", name);
+      console.log("[menu] created", item.name);
       return res.status(201).json({ item });
     } catch (error: unknown) {
       if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {

@@ -2,6 +2,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
+const MANAGER_KEY = "manager123";
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const id = Number(req.query.id);
   console.log("[menu-item]", req.method, req.query.id);
@@ -74,6 +76,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === "DELETE") {
+    const key = req.headers["x-cafe-key"];
+    if (key !== MANAGER_KEY) {
+      console.log("[menu-item] delete refused");
+      return res.status(401).json({ error: "Manager key required" });
+    }
+
     try {
       const removed = await prisma.menuItem.delete({ where: { id } });
       console.log("[deleted-item]", removed);
