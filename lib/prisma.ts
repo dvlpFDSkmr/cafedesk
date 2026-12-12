@@ -1,6 +1,6 @@
-
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client/extension";
+// Change this line:
+import { PrismaClient } from "../generated/prisma/client"; // (or "../generated/prisma" on Prisma v6)
 
 const connectionString = process.env.DATABASE_URL;
 

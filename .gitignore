@@ -41,6 +41,7 @@ yarn-error.log*
 next-env.d.ts
 
 /prisma/generated
+/prisma/models
 
 # Ignore local database files
 prisma/*.db
