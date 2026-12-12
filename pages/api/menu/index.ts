@@ -2,6 +2,30 @@ import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (req.method === "POST") {
+    const { name, price, category, stock } = req.body;
+
+    if (!name || price === undefined) {
+      return res.status(400).json({ error: "name and price are required" });
+    }
+
+    try {
+      const item = await prisma.menuItem.create({
+        data: { name, price, category: category || "drink", stock: stock ?? 20 },
+      });
+
+      console.log("[menu] created", name);
+      return res.status(201).json({ item });
+    } catch (error: unknown) {
+      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+        return res.status(409).json({ error: "That name already exists" });
+      }
+
+      console.error("[menu] create failed", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  }
+
   if (req.method === "GET") {
     const menu = await prisma.menuItem.findMany({ orderBy: { id: "asc" } });
     return res.status(200).json({ menu });
