@@ -27,8 +27,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
 
   if (req.method === "GET") {
-    const menu = await prisma.menuItem.findMany({ orderBy: { id: "asc" } });
-    return res.status(200).json({ menu });
+    try {
+      const menu = await prisma.menuItem.findMany({ orderBy: { id: "asc" } });
+      return res.status(200).json({ menu });
+    } catch (error) {
+      console.log("[menu] database problem", error);
+      return res.status(500).json({ error: "Could not read menu" });
+    }
   }
 
   return res.status(405).json({ error: "Method not allowed" });
