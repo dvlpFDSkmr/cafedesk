@@ -1,20 +1,10 @@
 import { useEffect, useState } from "react";
-
-interface OrderItem {
-  index: number;
-  name: string;
-  price: number;
-  qty: number;
-}
-type Bill = {
-  orderItems: OrderItem[];
-  total: number;
-};
+import type { MenuItem } from "../types/menu";
 
 export default function Home() {
   const [message, setMessage] = useState<string>("not asked yet");
   const [refresh, setRefresh] = useState<number>(0);
-  const [bill, setBill] = useState<Bill | null>(null);
+  const [menu, setMenu] = useState<MenuItem[]>([]);
 
   useEffect(() => {
     async function askHours() {
@@ -30,22 +20,25 @@ export default function Home() {
       }
     }
 
-    async function loadBill() {
+    askHours();
+  }, [refresh]);
+
+  useEffect(() => {
+    async function loadMenu() {
       try {
-        const response = await fetch("./api/sample-bill");
+        const response = await fetch("/api/menu");
         if (!response.ok) {
-          throw new Error(`Error fetching data`);
+          throw new Error("Error fetching menu");
         }
         const data = await response.json();
-        setBill(data);
+        setMenu(data.menu);
       } catch (error) {
         console.log(error);
       }
     }
 
-    askHours();
-    loadBill();
-  }, [refresh]);
+    loadMenu();
+  }, []);
 
   return (
     <main>
@@ -53,17 +46,13 @@ export default function Home() {
       <button onClick={() => setRefresh((prev) => prev + 1)}>Are we open?</button>
       <p>Cafe says : {message}</p>
 
-<br /> <br />
-      {bill && (
-        <div>
-          {bill.orderItems.map((item) => (
-            <p key={item.index}>
-              {item.name} x {item.qty}
-            </p>
-          ))}
-          <b>Total = {bill.total}rs</b>
-        </div>
-      )}
+      <h2>Menu</h2>
+      {menu.map((item) => (
+        <p key={item.id}>
+          {item.category} - {item.name} - {item.price}
+          {!item.available && " (off)"}
+        </p>
+      ))}
     </main>
   );
 }
