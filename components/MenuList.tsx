@@ -13,19 +13,25 @@ export default function MenuList({ items, onSaved }: Props) {
     onSaved();
   }
 
-  return (
-    <div className="card">
-      {items.length === 0 && <p>No menu items yet. Add one above.</p>}
+ return (
+  <div className="card">
+    {items.length === 0 && <p>No menu items yet. Add one above.</p>}
 
-      {items.map((item) => (
-        <div className="row" key={item.id}>
-          <span className="grow">
-            {item.name} ({item.category}) - Rs {item.price} - {item.stock} left
-            {!item.available && " - switched off"}
-          </span>
-          <button onClick={() => toggle(item)}>{item.available ? "Sold out" : "Back on"}</button>
+    {items.map((item) => (
+      <div className="row" key={item.id}>
+        <span className={`tag ${item.category}`}>{item.category}</span>
+        <div className="grow">
+          <strong>{item.name}</strong>
+          <div className="muted">
+            {item.available ? `${item.stock} left` : "Switched off"}
+          </div>
         </div>
-      ))}
-    </div>
-  );
+        <span className="price">₹{item.price}</span>
+        <button className="light" onClick={() => toggle(item)}>
+          {item.available ? "Mark sold out" : "Back on"}
+        </button>
+      </div>
+    ))}
+  </div>
+);
 }

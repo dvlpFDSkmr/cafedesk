@@ -1,34 +1,121 @@
 body {
   font-family: Arial, sans-serif;
-  max-width: 700px;
-  margin: 0 auto;
-  padding: 16px;
+  background-color: #f2f2f2;
 }
 
-.card {
-  border: 1px solid #ccc;
+.page {
+  width: 85vw;
+  margin: auto;
+}
+
+h1 {
+  color: rgb(30, 23, 112);
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stat {
+  flex: 1;
+  color: white;
   padding: 10px;
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 22px;
+}
+
+.blue { background-color: rgb(138, 28, 66); }
+.orange { background-color: rgb(219, 131, 68); }
+.green { background-color: rgb(61, 216, 61); }
+.brown { background-color: rgb(213, 26, 32); }
+
+.card {
+  background-color: white;
+  border: 1px solid gray;
+  padding: 15px;
   margin-bottom: 10px;
 }
 
 .row {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 0;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid lightgray;
 }
 
 .grow {
   flex: 1;
 }
 
-.error {
-  color: red;
+.muted {
+  color: gray;
+  font-size: 13px;
 }
+
+.price {
+  font-weight: bold;
+}
+
+.tag {
+  width: 80px;
+  font-size: 12px;
+  text-align: center;
+  padding: 3px;
+}
+
+.drink { background-color: lightblue; }
+.snack { background-color: khaki; }
+.dessert { background-color: pink; }
+.OPEN { background-color: khaki; }
+.PAID { background-color: lightgreen; }
+.CANCELLED { background-color: lightgray; }
 
 input,
 select,
 button {
-  padding: 5px;
-  margin-right: 6px;
+  padding: 6px;
+  margin-right: 5px;
+}
+
+button {
+  background-color: brown;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.light {
+  background-color: lightgray;
+  color: black;
+}
+
+.qty {
+  width: 60px;
+}
+
+.error {
+  color: red;
+}
+
+.btn {
+  display: inline-block;
+  background-color: brown;
+  color: white;
+  padding: 6px 10px;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.card,
+.stat,
+button,
+.btn {
+  border-radius: 6px;
 }

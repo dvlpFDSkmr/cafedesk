@@ -13,26 +13,26 @@ export default function OrderList({ orders, onSaved }: Props) {
   }
 
   return (
-    <div className="card">
-      {orders.length === 0 && <p>No orders yet.</p>}
+  <div className="card">
+    {orders.length === 0 && <p>No orders yet.</p>}
 
-      {orders.map((order) => (
-        <div className="row" key={order.id}>
-          <span className="grow">
-            #{order.id} {order.customer} - Rs {order.total} - {order.status}
-          </span>
+    {orders.map((order) => (
+      <div className="row" key={order.id}>
+        <span className={`tag ${order.status}`}>{order.status}</span>
+        <span className="grow">#{order.id} {order.customer}</span>
+        <span className="price">₹{order.total}</span>
 
-          {order.status === "OPEN" && (
-            <>
-              <button onClick={() => changeStatus(order.id, "PAID")}>Mark paid</button>
-              <button onClick={() => changeStatus(order.id, "CANCELLED")}>Cancel</button>
-            </>
-          )}
-          <a href={`/api/orders/${order.id}/receipt`} target="_blank">
-            Receipt
-          </a>
-        </div>
-      ))}
-    </div>
-  );
+        {order.status === "OPEN" && (
+          <>
+            <button onClick={() => changeStatus(order.id, "PAID")}>Mark paid</button>
+            <button className="light" onClick={() => changeStatus(order.id, "CANCELLED")}>
+              Cancel
+            </button>
+          </>
+        )}
+        <a className="btn" href={`/api/orders/${order.id}/receipt`} target="_blank">Receipt</a>
+      </div>
+    ))}
+  </div>
+);
 }

@@ -30,11 +30,26 @@ export default function Home() {
   return (
     <div className="page">
       <h1>CafeDesk</h1>
+      <a className="btn" href="/api/report" target="_blank">
+        Owner Report
+      </a>
+      <br /> <br />
 
       {stats && (
-        <p className="card">
-          Orders: {stats.orders} | Open: {stats.open} | Paid: {stats.paid} | Revenue: Rs {stats.revenue}
-        </p>
+        <div className="stats">
+          <div className="stat blue">
+            Orders<b>{stats.orders}</b>
+          </div>
+          <div className="stat orange">
+            Open<b>{stats.open}</b>
+          </div>
+          <div className="stat green">
+            Paid<b>{stats.paid}</b>
+          </div>
+          <div className="stat brown">
+            Revenue<b>₹{stats.revenue}</b>
+          </div>
+        </div>
       )}
 
       <h2>Menu</h2>
