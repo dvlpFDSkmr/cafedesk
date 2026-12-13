@@ -31,5 +31,49 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
   }
 
+  if (req.method === "POST") {
+    const { customer, items } = req.body;
+
+    // sample request body :: { "customer": "Meena", "items": [{ "itemId": 1, "qty": 2 }, { "itemId": 3, "qty": 1 }] }
+    if (typeof customer !== "string" || customer.trim() === "" || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "customer / item invalid" });
+    }
+
+    const lines: { menuItemId: number; name: string; price: number; qty: number }[] = [];
+    let total = 0;
+
+    try {
+      for (const wanted of items) {
+        const qty = Number(wanted.qty);
+
+        if (!Number.isInteger(qty) || qty < 1) {
+          return res.status(400).json({ error: "Invalid Quantity" });
+        }
+
+        const item = await prisma.menuItem.findUnique({ where: { id: Number(wanted.itemId) } });
+        if (!item) {
+          return res.status(400).json({ error: `Unknown item: ${wanted.itemId}` });
+        }
+
+        if (!item.available) {
+          return res.status(400).json({ error: `${item.name} is switched off today` });
+        }
+
+        lines.push({ menuItemId: item.id, name: item.name, price: item.price, qty });
+        total += item.price * qty;
+      }
+
+      const order = await prisma.order.create({
+        data: { customer: customer.trim(), total, items: { create: lines } },
+        include: { items: true },
+      });
+
+      console.log("[orders] new order", order.id, total);
+      return res.status(201).json({ order });
+    } catch (error) {
+      console.error("[orders] create failed", error);
+      return res.status(500).json({ error: "Internal Server Error" });
+    }
+  }
   return res.status(405).json({ error: "Method not allowed" });
 }
