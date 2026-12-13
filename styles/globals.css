@@ -1,58 +1,124 @@
-* {
-  box-sizing: border-box;
-}
-
 body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  color: #222;
   margin: 0;
-  padding: 24px;
-  background: #f4f5f7;
-  color: #1f2937;
-  font-family: system-ui, sans-serif;
-  font-size: 15px;
 }
 
-h1 {
-  font-size: 28px;
-  margin: 0 0 12px;
+.page {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
 }
 
-h2 {
-  font-size: 16px;
-  margin: 0 0 8px;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 14px 16px;
-}
-
-.cards {
+.header {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  justify-content: space-between;
 }
 
 .soft {
-  color: #6b7280;
+  color: #777;
 }
 
-.small {
+.card {
+  background: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.stats .card {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.stat-label {
+  color: #777;
+}
+
+.stat-value {
+  font-size: 24px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.item-main {
+  flex: 1;
+}
+
+.item-sub {
+  color: #777;
   font-size: 13px;
 }
 
-/* status colors */
-.available,
-.paid {
-  color: #16a34a;
+.soldout {
+  opacity: 0.5;
 }
 
-.sold-out,
-.cancelled {
-  color: #9ca3af;
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
 }
 
-.open {
-  color: #d97706;
+.badge {
+  color: white;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+
+.stock {
+  color: #777;
+  font-size: 13px;
+}
+
+.out {
+  color: red;
+}
+
+.empty {
+  color: #777;
+}
+
+.error {
+  color: red;
+}
+
+.form {
+  display: flex;
+  gap: 8px;
+}
+
+input,
+select {
+  padding: 5px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.btn {
+  background: #333;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+}
+
+.btn-light {
+  background: white;
+  color: #333;
+  border: 1px solid #333;
 }

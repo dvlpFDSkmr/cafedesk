@@ -1,5 +1,3 @@
-// route for one order. GET shows it. PATCH changes its status. An order can only go from OPEN to PAID or CANCELLED
-
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
@@ -30,14 +28,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({ error: "status must be PAID or CANCELLED" });
       }
 
+      // only OPEN orders can change, so stock can't be returned twice
       if (order.status !== "OPEN") {
         return res.status(400).json({ error: `Order is already ${order.status}` });
       }
 
-      const updated = await prisma.order.update({
-        where: { id },
-        data: { status: status as Prisma.OrderUpdateInput["status"] },
-        include: { items: true },
+      const updated = await prisma.$transaction(async (tx) => {
+        const result = await tx.order.update({
+          where: { id },
+          data: { status: status as Prisma.OrderUpdateInput["status"] },
+          include: { items: true },
+        });
+
+        if (status === "CANCELLED") {
+          for (const line of order.items) {
+            await tx.menuItem.updateMany({
+              where: { id: line.menuItemId },
+              data: { stock: { increment: line.qty } },
+            });
+          }
+        }
+
+        return result;
       });
 
       console.log("[order] status changed", id, status);

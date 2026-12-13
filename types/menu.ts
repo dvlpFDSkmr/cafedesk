@@ -13,3 +13,10 @@ export type Stats = {
   paid: number;
   revenue: number;
 };
+
+export type Order = {
+  id: number;
+  customer: string;
+  status: string;
+  total: number;
+};
