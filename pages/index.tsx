@@ -17,42 +17,21 @@ export default function Home() {
   const [stats, setStats] = useState<Stats | null>(null);
 
   async function loadMenu() {
-    try {
-      const response = await fetch("/api/menu");
-      if (!response.ok) {
-        throw new Error("Error fetching menu");
-      }
-      const data = await response.json();
-      setMenu(data.menu);
-    } catch (error) {
-      console.log(error);
-    }
+    const response = await fetch("/api/menu");
+    const data = await response.json();
+    setMenu(data.menu);
   }
 
   async function loadOrders() {
-    try {
-      const response = await fetch("/api/orders");
-      if (!response.ok) {
-        throw new Error("Error fetching orders");
-      }
-      const data = await response.json();
-      setOrders(data.orders);
-    } catch (error) {
-      console.log(error);
-    }
+    const response = await fetch("/api/orders");
+    const data = await response.json();
+    setOrders(data.orders);
   }
 
   async function loadStats() {
-    try {
-      const response = await fetch("/api/stats");
-      if (!response.ok) {
-        throw new Error("Error fetching stats");
-      }
-      const data: Stats = await response.json();
-      setStats(data);
-    } catch (error) {
-      console.log(error);
-    }
+    const response = await fetch("/api/stats");
+    const data: Stats = await response.json();
+    setStats(data);
   }
 
   function refresh() {
@@ -61,52 +40,21 @@ export default function Home() {
     loadStats();
   }
 
-  async function toggleAvailable(item: MenuItem) {
-    try {
-      const response = await fetch(`/api/menu/${item.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ available: !item.available }),
-      });
-      if (!response.ok) {
-        throw new Error("Error updating item");
-      }
-      refresh();
-    } catch (error) {
-      console.log(error);
-    }
+  async function sendPatch(url: string, body: object) {
+    await fetch(url, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    refresh();
   }
 
-  async function markPaid(order: Order) {
-    try {
-      const response = await fetch(`/api/orders/${order.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "PAID" }),
-      });
-      if (!response.ok) {
-        throw new Error("Error marking order paid");
-      }
-      refresh();
-    } catch (error) {
-      console.log(error);
-    }
+  function toggleAvailable(item: MenuItem) {
+    sendPatch(`/api/menu/${item.id}`, { available: !item.available });
   }
 
-  async function cancelOrder(order: Order) {
-    try {
-      const response = await fetch(`/api/orders/${order.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "CANCELLED" }),
-      });
-      if (!response.ok) {
-        throw new Error("Error cancelling order");
-      }
-      refresh();
-    } catch (error) {
-      console.log(error);
-    }
+  function changeStatus(order: Order, status: string) {
+    sendPatch(`/api/orders/${order.id}`, { status });
   }
 
   useEffect(() => {
@@ -122,12 +70,9 @@ export default function Home() {
           <h1>CafeDesk</h1>
           <p className="soft">Manage your menu and orders</p>
         </div>
-        <div>
-          {/* Report link goes here in Exercise 4.6 */}
-          <button className="btn" onClick={refresh}>
-            Refresh
-          </button>
-        </div>
+        <a className="btn" href="/api/report?download=true">
+          Download Sales Report
+        </a>
       </header>
 
       {stats && (
@@ -135,7 +80,7 @@ export default function Home() {
           <StatsCard label="Orders" value={stats.orders} />
           <StatsCard label="Open" value={stats.open} color="#d97706" />
           <StatsCard label="Paid" value={stats.paid} color="#16a34a" />
-          <StatsCard label="Revenue" value={stats.revenue} />
+          <StatsCard label="Revenue" value={`Rs ${stats.revenue}`} />
         </div>
       )}
 
@@ -153,22 +98,27 @@ export default function Home() {
         {orders.map((order) => (
           <div className="item" key={order.id}>
             <span>#{order.id}</span>
-            <div className="item-main">
-              <strong>{order.customer}</strong>
-            </div>
+            <span className="item-main">{order.customer}</span>
             <span className="badge" style={{ background: statusColor(order.status) }}>
               {order.status}
             </span>
             <span>Rs {order.total}</span>
+
             {order.status === "OPEN" && (
               <>
-                <button className="btn" onClick={() => markPaid(order)}>
+                <button className="btn" onClick={() => changeStatus(order, "PAID")}>
                   Mark paid
                 </button>
-                <button className="btn btn-light" onClick={() => cancelOrder(order)}>
+                <button className="btn btn-light" onClick={() => changeStatus(order, "CANCELLED")}>
                   Cancel
                 </button>
               </>
+            )}
+
+            {order.status === "PAID" && (
+              <a className="btn btn-light" href={`/api/orders/${order.id}/receipt`}>
+                Receipt
+              </a>
             )}
           </div>
         ))}
