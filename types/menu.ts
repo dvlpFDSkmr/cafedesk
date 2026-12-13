@@ -6,3 +6,10 @@ export type MenuItem = {
   available: boolean;
   stock: number; // how many left
 };
+
+export type Stats = {
+  orders: number;
+  open: number;
+  paid: number;
+  revenue: number;
+};

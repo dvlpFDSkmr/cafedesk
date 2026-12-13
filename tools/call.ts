@@ -1,6 +1,6 @@
 // helper for the Console so you can send any method easily
 
-async function call(method: string, url: string, body: unknown) {
+async function call(method, url, body) {
   const response = await fetch(url, {
     method: method,
     headers: { "Content-Type": "application/json" },
