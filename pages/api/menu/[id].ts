@@ -1,23 +1,21 @@
 import { Prisma } from "@/generated/prisma/client";
+import { checkItem } from "@/lib/checkItem";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 const MANAGER_KEY = "manager123";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+  // Pages Router has no req.params: the [id] in the URL arrives in req.query
   const id = Number(req.query.id);
-  console.log("[menu-item]", req.method, req.query.id);
+  console.log("[menu-item]", req.method, req.url);
 
-  if (isNaN(id)) {
-    // 404 bad request
-    return res.status(400).json({ error: "Id must be number" });
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: "Id must be a number" });
   }
 
-  // find item with help of id
   const item = await prisma.menuItem.findUnique({ where: { id } });
-
   if (!item) {
-    // 404 not found
     return res.status(404).json({ error: "Menu item not found" });
   }
 
@@ -25,77 +23,57 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json({ item });
   }
 
-  // Replace an item's editable details.
-  if (req.method === "PUT") {
-    const { name, price, category } = req.body;
+  // PUT replaces the item (send everything). PATCH changes only what you send.
+  if (req.method === "PUT" || req.method === "PATCH") {
+    const { name, price, category, available, stock } = req.body || {};
 
-    if (!name || !category || price === undefined) {
+    if (req.method === "PUT" && (name === undefined || price === undefined || category === undefined)) {
       return res.status(400).json({ error: "PUT needs name, price and category" });
     }
+    const error = checkItem(name, price, category, stock);
+    if (error) return res.status(400).json({ error });
 
-    try {
-      const updated = await prisma.menuItem.update({ where: { id }, data: { name, price, category, available: true } });
-
-      return res.status(200).json({ updated });
-    } catch (error: unknown) {
-      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-        return res.status(409).json({ error: "The new name is already used by another item" });
-      }
-
-      return res.status(500).json({ error: "Internal Server Error" });
+    if (available !== undefined && typeof available !== "boolean") {
+      return res.status(400).json({ error: "available must be true or false" });
     }
-  }
 
-  // switch an item off ( available: false ) and back on
-  // client change only the fields it sends
-  if (req.method === "PATCH") {
-    const body = req.body;
-    const data: Prisma.MenuItemUpdateInput = {};
+    // Prisma ignores fields that are undefined
+    const data = { name: name?.trim(), price, category, available, stock };
 
-    if (body.name !== undefined) data.name = body.name;
-    if (body.price !== undefined) data.price = body.price;
-    if (body.category !== undefined) data.category = body.category;
-    if (body.available !== undefined) data.available = body.available;
-    if (body.stock !== undefined) data.stock = body.stock;
-
-    if (Object.keys(data).length === 0) {
-      return res.status(400).json({ error: "Nothing to change" });
+    // on PUT, anything optional that was not sent goes back to its default
+    if (req.method === "PUT") {
+      data.available = available ?? true;
+      data.stock = stock ?? 20;
     }
 
     try {
       const updated = await prisma.menuItem.update({ where: { id }, data });
-      return res.status(200).json(updated);
-    } catch (error: unknown) {
-      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      return res.status(200).json({ item: updated });
+    } catch (err) {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
         return res.status(409).json({ error: "That name already exists" });
       }
-
-      console.error("[menu-item] update failed", error);
-      return res.status(500).json({ error: "Internal Server Error" });
+      throw err;
     }
   }
 
+  // DELETE needs the header  x-cafe-key: manager123
   if (req.method === "DELETE") {
-    const key = req.headers["x-cafe-key"];
-    if (key !== MANAGER_KEY) {
-      console.log("[menu-item] delete refused");
+    if (req.headers["x-cafe-key"] !== MANAGER_KEY) {
       return res.status(401).json({ error: "Manager key required" });
     }
 
     try {
-      const removed = await prisma.menuItem.delete({ where: { id } });
-      console.log("[deleted-item]", removed);
-
-      return res.status(200).json({ message: "Deleted", id: id });
-    } catch (error: unknown) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
-        // HTTP 409 Conflict status code indicates that a request could not be completed because it conflicts with the current state of the target resource.
+      await prisma.menuItem.delete({ where: { id } });
+      return res.status(200).json({ message: "Deleted", id });
+    } catch (err) {
+      // P2003 = old orders still point to this item
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
         return res.status(409).json({ error: "This item is in past orders. Switch it off instead." });
       }
-
-      console.log(error);
-      return res.status(500).json({ error: "Internal Server Error" });
+      throw err;
     }
   }
+
   return res.status(405).json({ error: "Method not allowed" });
 }

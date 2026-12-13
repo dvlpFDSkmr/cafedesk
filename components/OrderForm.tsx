@@ -1,26 +1,18 @@
 import { useState } from "react";
-import type { MenuItem } from "../types/menu";
+import type { MenuItem } from "@/types/menu";
 
-type OrderFormProps = {
-  items: MenuItem[];
-  onPlaced: () => void;
-};
+type Props = { items: MenuItem[]; onSaved: () => void };
 
-export default function OrderForm({ items, onPlaced }: OrderFormProps) {
+export default function OrderForm({ items, onSaved }: Props) {
   const [customer, setCustomer] = useState("");
-  const [qty, setQty] = useState<Record<number, number>>({});
+  const [qty, setQty] = useState<Record<number, number>>({}); // { itemId: quantity }
   const [error, setError] = useState("");
 
-  const orderable = items.filter((item) => item.available && item.stock > 0);
-
-  function change(id: number, amount: number) {
-    const current = qty[id] ?? 0;
-    setQty({ ...qty, [id]: Math.max(0, current + amount) });
-  }
+  const available = items.filter((item) => item.available && item.stock > 0);
 
   async function placeOrder() {
-    const lines = orderable
-      .filter((item) => (qty[item.id] ?? 0) > 0)
+    const lines = available
+      .filter((item) => qty[item.id] > 0)
       .map((item) => ({ itemId: item.id, qty: qty[item.id] }));
 
     const response = await fetch("/api/orders", {
@@ -30,7 +22,7 @@ export default function OrderForm({ items, onPlaced }: OrderFormProps) {
     });
     const data = await response.json();
 
-    if (response.status !== 201) {
+    if (!response.ok) {
       setError(data.error);
       return;
     }
@@ -38,27 +30,29 @@ export default function OrderForm({ items, onPlaced }: OrderFormProps) {
     setCustomer("");
     setQty({});
     setError("");
-    onPlaced();
+    onSaved();
   }
 
   return (
     <div className="card">
       <input placeholder="Customer name" value={customer} onChange={(e) => setCustomer(e.target.value)} />
 
-      {orderable.map((item) => (
-        <div className="item" key={item.id}>
-          <span className="item-main">
+      {available.map((item) => (
+        <div className="row" key={item.id}>
+          <span className="grow">
             {item.name} - Rs {item.price}
           </span>
-          <button onClick={() => change(item.id, -1)}>-</button>
-          <span> {qty[item.id] ?? 0} </span>
-          <button onClick={() => change(item.id, 1)}>+</button>
+          <input
+            type="number"
+            min="0"
+            placeholder="Qty"
+            value={qty[item.id] || ""}
+            onChange={(e) => setQty({ ...qty, [item.id]: Number(e.target.value) })}
+          />
         </div>
       ))}
 
-      <button className="btn" onClick={placeOrder}>
-        Place order
-      </button>
+      <button onClick={placeOrder}>Place order</button>
       {error && <p className="error">{error}</p>}
     </div>
   );

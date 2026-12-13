@@ -1,70 +1,50 @@
 import { Prisma, Category } from "@/generated/prisma/client";
+import { checkItem } from "@/lib/checkItem";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // The server can't trust what comes in. Anyone can send anything. Check at the door, so bad data never reaches the kitchen.
-  if (req.method === "POST") {
-    const { name, price, category, stock } = req.body;
+  console.log("[menu]", req.method, req.url);
 
-    if (typeof name !== "string" || name.trim() === "") {
-      return res.status(400).json({ error: "name must be non-empty text" });
-    }
-
-    if (typeof price !== "number" || price <= 0) {
-      return res.status(400).json({ error: "price must be a number greater than 0" });
-    }
-
-    const allowed = Object.values(Category) as string[];
-    if (category !== undefined && !allowed.includes(String(category))) {
-      return res.status(400).json({ error: "category must be drink, snack or dessert" });
-    }
-
-    try {
-      const item = await prisma.menuItem.create({
-        data: {
-          name: name.trim(),
-          price,
-          category: (category as Category) ?? Category.drink,
-          stock: stock ?? 20,
-        },
-      });
-
-      console.log("[menu] created", item.name);
-      return res.status(201).json({ item });
-    } catch (error: unknown) {
-      if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-        return res.status(409).json({ error: "That name already exists" });
-      }
-
-      console.error("[menu] create failed", error);
-      return res.status(500).json({ error: "Internal Server Error" });
-    }
-  }
-
+  // GET /api/menu?category=drink&search=latte
   if (req.method === "GET") {
+    const { category, search } = req.query;
     const where: Prisma.MenuItemWhereInput = {};
-    const category = req.query.category;
 
     if (category) {
-      const allowed = ["drink", "snack", "dessert"];
-      if (!allowed.includes(String(category))) {
-        return res.status(400).json({ error: "category must be drink, snack or dessert" });
-      }
+      const error = checkItem(undefined, undefined, category, undefined);
+      if (error) return res.status(400).json({ error });
       where.category = category as Category;
     }
-
-    const search = req.query.search;
     if (search) {
       where.name = { contains: String(search), mode: "insensitive" };
     }
 
+    const menu = await prisma.menuItem.findMany({ where, orderBy: { id: "asc" } });
+    return res.status(200).json({ menu });
+  }
+
+  // POST /api/menu  body: { "name": "Tea", "price": 30, "category": "drink" }
+  if (req.method === "POST") {
+    const { name, price, category, stock } = req.body || {};
+
+    if (name === undefined || price === undefined) {
+      return res.status(400).json({ error: "name and price are required" });
+    }
+    const error = checkItem(name, price, category, stock);
+    if (error) return res.status(400).json({ error });
+
     try {
-      const menu = await prisma.menuItem.findMany({ where, orderBy: { id: "asc" } });
-      return res.status(200).json({ menu });
-    } catch (error) {
-      console.log("[menu] database problem", error);
-      return res.status(500).json({ error: "Could not read menu" });
+      const item = await prisma.menuItem.create({
+        data: { name: name.trim(), price, category: category ?? "drink", stock },
+      });
+      return res.status(201).json({ item });
+    } catch (err) {
+      // P2002 = this name is already in the database
+      if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        return res.status(409).json({ error: "That name already exists" });
+      }
+      throw err; // Next.js answers with status 500
     }
   }
 

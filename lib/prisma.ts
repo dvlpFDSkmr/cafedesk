@@ -1,25 +1,11 @@
+// One shared database connection for all API files
 import { PrismaPg } from "@prisma/adapter-pg";
-// Change this line:
-import { PrismaClient } from "@/generated/prisma/client"; // (or "../generated/prisma" on Prisma v6)
+import { PrismaClient } from "@/generated/prisma/client";
 
-const connectionString = process.env.DATABASE_URL;
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 
-if (!connectionString) {
-  throw new Error("DATABASE_URL is not defined");
-}
+// keep one copy, so saving a file does not open a new connection every time
+const saved = globalThis as unknown as { prisma?: PrismaClient };
 
-const adapter = new PrismaPg({
-  connectionString
-});
-
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-};
-
-export const prisma =
-  globalForPrisma.prisma ??
-  new PrismaClient({ adapter });
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+export const prisma = saved.prisma ?? new PrismaClient({ adapter });
+saved.prisma = prisma;

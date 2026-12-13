@@ -1,24 +1,30 @@
-import type { MenuItem } from "../types/menu";
-import MenuRow from "./MenuRow";
+import type { MenuItem } from "@/types/menu";
 
-type MenuListProps = {
-  items: MenuItem[];
-  onToggleAvailable: (m: MenuItem) => void;
-};
+type Props = { items: MenuItem[]; onSaved: () => void };
 
-export default function MenuList({ items, onToggleAvailable }: MenuListProps) {
-  if (items.length === 0) {
-    return (
-      <div className="card">
-        <p className="empty">No menu items yet. Add one above!</p>
-      </div>
-    );
+export default function MenuList({ items, onSaved }: Props) {
+  // PATCH: change only "available"
+  async function toggle(item: MenuItem) {
+    await fetch(`/api/menu/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ available: !item.available }),
+    });
+    onSaved();
   }
 
   return (
     <div className="card">
+      {items.length === 0 && <p>No menu items yet. Add one above.</p>}
+
       {items.map((item) => (
-        <MenuRow key={item.id} item={item} onToggleAvailable={onToggleAvailable} />
+        <div className="row" key={item.id}>
+          <span className="grow">
+            {item.name} ({item.category}) - Rs {item.price} - {item.stock} left
+            {!item.available && " - switched off"}
+          </span>
+          <button onClick={() => toggle(item)}>{item.available ? "Sold out" : "Back on"}</button>
+        </div>
       ))}
     </div>
   );
