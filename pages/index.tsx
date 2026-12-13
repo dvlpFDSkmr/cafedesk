@@ -30,11 +30,11 @@ export default function Home() {
   return (
     <div className="page">
       <h1>CafeDesk</h1>
+      <h3 style={{ fontStyle: "Italic" }}>Keep your order mgmt. clean....</h3>
       <a className="btn" href="/api/report" target="_blank">
         Owner Report
       </a>
       <br /> <br />
-
       {stats && (
         <div className="stats">
           <div className="stat blue">
@@ -51,14 +51,11 @@ export default function Home() {
           </div>
         </div>
       )}
-
       <h2>Menu</h2>
       <MenuForm onSaved={refresh} />
       <MenuList items={menu} onSaved={refresh} />
-
       <h2>New order</h2>
       <OrderForm items={menu} onSaved={refresh} />
-
       <h2>Orders</h2>
       <OrderList orders={orders} onSaved={refresh} />
     </div>
