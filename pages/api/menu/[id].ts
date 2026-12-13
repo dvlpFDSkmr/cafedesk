@@ -88,6 +88,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
       return res.status(200).json({ message: "Deleted", id: id });
     } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003") {
+        // HTTP 409 Conflict status code indicates that a request could not be completed because it conflicts with the current state of the target resource.
+        return res.status(409).json({ error: "This item is in past orders. Switch it off instead." });
+      }
+
       console.log(error);
       return res.status(500).json({ error: "Internal Server Error" });
     }
