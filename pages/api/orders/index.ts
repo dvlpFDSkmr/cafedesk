@@ -59,6 +59,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           return res.status(400).json({ error: `${item.name} is switched off today` });
         }
 
+        // if qty > stock
+        if (qty > item.stock) {
+          return res.status(400).json({ error: `Only ${item.stock} ${item.name} left` });
+        }
+
         lines.push({ menuItemId: item.id, name: item.name, price: item.price, qty });
         total += item.price * qty;
       }
@@ -67,6 +72,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         data: { customer: customer.trim(), total, items: { create: lines } },
         include: { items: true },
       });
+
+      // Selling reduces the stock
+      for (const line of lines) {
+        // decrement is one of Prisma's native atomic number operations (alongside increment, multiply, and divide).
+        await prisma.menuItem.update({ where: { id: line.menuItemId }, data: { stock: { decrement: line.qty } } });
+      }
 
       console.log("[orders] new order", order.id, total);
       return res.status(201).json({ order });
