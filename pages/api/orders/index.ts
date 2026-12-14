@@ -3,8 +3,6 @@ import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  console.log("[orders]", req.method, req.url);
-
   // GET /api/orders?status=open
   if (req.method === "GET") {
     const status = req.query.status ? String(req.query.status).toUpperCase() : undefined;

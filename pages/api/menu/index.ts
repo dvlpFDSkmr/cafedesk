@@ -4,39 +4,25 @@ import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  console.log("[menu]", req.method, req.url);
-
   // GET /api/menu?category=drink&search=latte
   if (req.method === "GET") {
-    const { category, search } = req.query;
-    const where: Prisma.MenuItemWhereInput = {};
-
-    if (category) {
-      const error = checkItem(undefined, undefined, category, undefined);
-      if (error) return res.status(400).json({ error });
-      where.category = category as Category;
-    }
-    if (search) {
-      where.name = { contains: String(search), mode: "insensitive" };
-    }
-
-    const menu = await prisma.menuItem.findMany({ where, orderBy: { id: "asc" } });
+    const menu = await prisma.menuItem.findMany({ orderBy: { id: "asc" } });
     return res.status(200).json({ menu });
   }
 
   // POST /api/menu  body: { "name": "Tea", "price": 30, "category": "drink" }
   if (req.method === "POST") {
-    const { name, price, category, stock } = req.body || {};
+    const { name, price, category } = req.body || {};
 
     if (name === undefined || price === undefined) {
       return res.status(400).json({ error: "name and price are required" });
     }
-    const error = checkItem(name, price, category, stock);
+    const error = checkItem(name, price, category);
     if (error) return res.status(400).json({ error });
 
     try {
       const item = await prisma.menuItem.create({
-        data: { name: name.trim(), price, category: category ?? "drink", stock },
+        data: { name: name.trim(), price, category: category ?? "drink" },
       });
       return res.status(201).json({ item });
     } catch (err) {
