@@ -1,5 +1,7 @@
+// where prisma generate TS code that will communicate to DB, that folder
 generator client {
   provider = "prisma-client"
+  // generated code kahan rakhna hai
   output   = "../generated/prisma"
 }
 
@@ -20,13 +22,13 @@ enum OrderStatus {
 }
 
 model MenuItem {
-  id         Int         @id @default(autoincrement())
+  id         Int         @id @default(autoincrement()) // auto incrementing primary key
   name       String      @unique
-  price      Int
+  price      Int // this is price on menu, can be changed (feature not added but as an extension)
   category   Category
   available  Boolean     @default(true)
   stock      Int         @default(20)
-  createdAt  DateTime    @default(now())
+  createdAt  DateTime    @default(now()) // Time @ which menuItem is created
   orderItems OrderItem[]
 }
 
@@ -44,8 +46,9 @@ model OrderItem {
   orderId    Int
   order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   menuItemId Int
+  // not cascade here beacuse, if it gets deleted CASCADE, items in old order also gets deleted
   menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
   name       String
-  price      Int
+  price      Int // price at the time of ordering stuff
   qty        Int
 }

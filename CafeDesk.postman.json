@@ -1,0 +1,1243 @@
+{
+  "info": {
+    "name": "CafeDesk API tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run top to bottom on empty tables."
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "latte",
+      "value": ""
+    },
+    {
+      "key": "brownie",
+      "value": ""
+    },
+    {
+      "key": "temp",
+      "value": ""
+    },
+    {
+      "key": "o1",
+      "value": ""
+    },
+    {
+      "key": "o2",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "health",
+      "item": [
+        {
+          "name": "1. Server check (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Galat method (405)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/health",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 405\", () => pm.response.to.have.status(405));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hours",
+      "item": [
+        {
+          "name": "1. Open hai ya nahi (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/hours",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Galat method (405)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/hours",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 405\", () => pm.response.to.have.status(405));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inspect",
+      "item": [
+        {
+          "name": "1. Query + header + body dekhna (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/inspect?x=5",
+            "header": [
+              {
+                "key": "x-cafe-key",
+                "value": "abc"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"a\": 1}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menu",
+      "item": [
+        {
+          "name": "1. Item add (drink) (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Latte\", \"price\": 120, \"category\": \"drink\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json(); if (d.item || d.order) pm.collectionVariables.set(\"latte\", (d.item || d.order).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Item add with stock (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Brownie\", \"price\": 90, \"category\": \"dessert\", \"stock\": 5}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json(); if (d.item || d.order) pm.collectionVariables.set(\"brownie\", (d.item || d.order).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Duplicate naam (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Latte\", \"price\": 120}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 409\", () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Required field missing (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Tea\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Galat data type (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Tea\", \"price\": \"30\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Galat category (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Tea\", \"price\": 30, \"category\": \"pizza\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Poori list (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Filter + search (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu?category=drink&search=lat",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Galat filter (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu?category=pizza",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Galat method (405)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/menu",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 405\", () => pm.response.to.have.status(405));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "menu by id",
+      "item": [
+        {
+          "name": "1. Ek item (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu/{{latte}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Id number nahi (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu/abc",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Item exist nahi (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/menu/999",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. PUT adhoora (400)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/api/menu/{{latte}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Latte\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. PUT poora (200)",
+          "request": {
+            "method": "PUT",
+            "url": "{{base}}/api/menu/{{latte}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Latte\", \"price\": 120, \"category\": \"drink\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. PATCH ek field (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/menu/{{latte}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"stock\": 20}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. PATCH galat type (400)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/menu/{{latte}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"available\": \"yes\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. PATCH duplicate naam (409)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/menu/{{brownie}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Latte\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 409\", () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Delete test ke liye item banao (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/menu",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Temp\", \"price\": 10}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json(); if (d.item || d.order) pm.collectionVariables.set(\"temp\", (d.item || d.order).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. DELETE bina key (401)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/menu/{{temp}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 401\", () => pm.response.to.have.status(401));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. DELETE sahi key se (200)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/menu/{{temp}}",
+            "header": [
+              {
+                "key": "x-cafe-key",
+                "value": "manager123"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Dobara DELETE (404)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/menu/{{temp}}",
+            "header": [
+              {
+                "key": "x-cafe-key",
+                "value": "manager123"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "orders",
+      "item": [
+        {
+          "name": "1. Order place (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\": \"Meena\", \"items\": [{\"itemId\": {{latte}}, \"qty\": 2}, {\"itemId\": {{brownie}}, \"qty\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json(); if (d.item || d.order) pm.collectionVariables.set(\"o1\", (d.item || d.order).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Doosra order (cancel test ke liye) (201)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\": \"Ravi\", \"items\": [{\"itemId\": {{latte}}, \"qty\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 201\", () => pm.response.to.have.status(201));",
+                  "const d = pm.response.json(); if (d.item || d.order) pm.collectionVariables.set(\"o2\", (d.item || d.order).id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Khali data (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\": \"\", \"items\": []}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Stock se zyada (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\": \"Ravi\", \"items\": [{\"itemId\": {{brownie}}, \"qty\": 50}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Same item do baar (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/orders",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"customer\": \"Ravi\", \"items\": [{\"itemId\": {{latte}}, \"qty\": 1}, {\"itemId\": {{latte}}, \"qty\": 1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Open orders (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders?status=open",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Galat status (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders?status=done",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Order wala item delete (409)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{base}}/api/menu/{{brownie}}",
+            "header": [
+              {
+                "key": "x-cafe-key",
+                "value": "manager123"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 409\", () => pm.response.to.have.status(409));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order by id",
+      "item": [
+        {
+          "name": "1. Detail with items (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders/{{o1}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Order nahi hai (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders/999",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Galat status (400)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/orders/{{o1}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"DONE\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Paid karo (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/orders/{{o1}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"PAID\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Paid ko cancel (400)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/orders/{{o1}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"CANCELLED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Doosra cancel (stock wapas) (200)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base}}/api/orders/{{o2}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"CANCELLED\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "receipt",
+      "item": [
+        {
+          "name": "1. Receipt (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders/{{o1}}/receipt",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Order nahi hai (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders/999/receipt",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 404\", () => pm.response.to.have.status(404));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Id galat (400)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/orders/abc/receipt",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 400\", () => pm.response.to.have.status(400));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stats",
+      "item": [
+        {
+          "name": "1. Dashboard numbers (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/stats",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Galat method (405)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/stats",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 405\", () => pm.response.to.have.status(405));"]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "report",
+      "item": [
+        {
+          "name": "1. Owner report (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base}}/api/report",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 200\", () => pm.response.to.have.status(200));"]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Galat method (405)",
+          "request": {
+            "method": "POST",
+            "url": "{{base}}/api/report",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test(\"status 405\", () => pm.response.to.have.status(405));"]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

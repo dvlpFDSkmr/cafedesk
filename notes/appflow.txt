@@ -1,0 +1,16 @@
+Main working CafeDesk
+
+Client @ Browser does actions on frontned, `fetch()`->
+
+HTTP request (lying in the frontend body),
+(METHODS + URL + HEADERS + BODY as JSON text) ->
+
+NextJs server picks right file and prases JSON body ->
+
+API handler in pages/api, has logic , --- validates ->
+
+api routes are responsible for handling methods like GET, POST, PUT etc
+
+PRISMA (api handler files has prisma logic), TS query -- SQL ->
+(b/w them all data ops are done in DB)
+POSTGRES here our data lies in `cafedesk` db

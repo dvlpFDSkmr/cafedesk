@@ -1,5 +1,7 @@
 // Returns an error message, or "" if the values are fine.
 // Used by POST, PUT and PATCH. A field that was not sent is skipped.
+
+// validation handling function
 export function checkItem(name: unknown, price: unknown, category: unknown, stock: unknown) {
   if (name !== undefined && (typeof name !== "string" || name.trim() === "")) {
     return "name must be non-empty text";
@@ -13,5 +15,7 @@ export function checkItem(name: unknown, price: unknown, category: unknown, stoc
   if (stock !== undefined && (!Number.isInteger(stock) || Number(stock) < 0)) {
     return "stock must be a whole number, 0 or more";
   }
+
+  // empty string returns falsy pointing no error
   return "";
 }
