@@ -1,20 +1,10 @@
-import { OrderStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  // GET /api/orders?status=open
+  // GET /api/orders  (newest first)
   if (req.method === "GET") {
-    const status = req.query.status ? String(req.query.status).toUpperCase() : undefined;
-
-    if (status && !["OPEN", "PAID", "CANCELLED"].includes(status)) {
-      return res.status(400).json({ error: "status must be OPEN, PAID or CANCELLED" });
-    }
-
-    const orders = await prisma.order.findMany({
-      where: { status: status as OrderStatus | undefined },
-      orderBy: { id: "desc" },
-    });
+    const orders = await prisma.order.findMany({ orderBy: { id: "desc" } });
     return res.status(200).json({ orders });
   }
 
