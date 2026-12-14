@@ -11,7 +11,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true); // true until the first load finishes
   const [error, setError] = useState("");
 
-  // get fresh data from the backend
+  // get fresh data from the backend, main refersh state, updates all components whenever any change is triggered by the frontend
   async function refresh() {
     const menuResponse = await fetch("/api/menu");
     const orderResponse = await fetch("/api/orders");

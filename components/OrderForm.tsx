@@ -23,9 +23,7 @@ export default function OrderForm({ items, onSaved }: Props) {
     if (saving) return; // a double click must not create two orders
     setSaving(true);
 
-    const lines = available
-      .filter((item) => qty[item.id] > 0)
-      .map((item) => ({ itemId: item.id, qty: qty[item.id] }));
+    const lines = available.filter((item) => qty[item.id] > 0).map((item) => ({ itemId: item.id, qty: qty[item.id] }));
 
     const response = await fetch("/api/orders", {
       method: "POST",

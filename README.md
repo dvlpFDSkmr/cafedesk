@@ -1,92 +1,138 @@
-<div align="center">
-
 # ☕ CafeDesk
 
-**A small café order desk with a real backend.**<br>
-Manage the menu, take orders, track stock and see the day's numbers from one screen.
+A small **café order desk** with a real backend. Staff manage the **menu**, take **orders**, keep track of **stock**, and see **sales numbers** on one simple dashboard.
 
-![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript_5-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Prisma](https://img.shields.io/badge/Prisma_7-2D3748?style=for-the-badge&logo=prisma&logoColor=white)
-![CSS](https://img.shields.io/badge/Plain_CSS-663399?style=for-the-badge&logo=css&logoColor=white)
+Built with **Next.js (Pages Router) + TypeScript** and **PostgreSQL + Prisma**. The backend is the main focus. The frontend is a few small React components.
 
-
-</div>
-
-> A local practice project focused on backend basics: REST APIs, request and response handling, validation and database work.
+> This is a local practice project. It runs on localhost.
 
 ---
 
-## ✨ Features
+## Features
 
-- **Menu:** add, edit, replace and delete items; categories, stock count, sold-out switch, search and category filter (API)
-- **Orders:** several items per order, total worked out on the server, stock saved in one transaction, `OPEN` → `PAID` / `CANCELLED` (cancel returns stock)
-- **Reports:** dashboard cards, plain-text receipt and owner report
-- **Safety:** input validation, proper status codes, manager key for delete
+### Menu
+- List items, add an item, and switch an item on or off (`available`)
+- Categories: drink, snack, dessert
+- Every item has a stock count (new items start with 20)
+- Duplicate names are refused (**409**)
+
+### Orders
+- Place an order with a customer name and several items
+- The **server** looks up the real prices and works out the bill (the client never sends a price or a total)
+- Each order line saves the item's **name and price at that moment**, so old bills never change when the menu changes
+- **Stock rules:** ordering reduces stock, and ordering more than what is left is refused
+- **Transaction:** the order and the stock change are saved together, or not at all
+- Mark an order **PAID** or **CANCELLED** (only from OPEN). Cancelling gives the stock back
+
+### Reports (plain text, made on the server)
+- **Receipt** for one order
+- **Owner report:** money received and pending, items sold and left in stock, and orders per customer
+
+### Dashboard (React)
+- Stats cards: orders, open, paid and revenue (worked out in the browser from the orders list)
+- Menu list with stock hints ("5 left", "Out of stock", "Switched off")
+- Add-item form and place-order form with a total preview. Both show the backend's error messages
+- Orders list with Mark paid, Cancel (asks first) and a Receipt link
+- Owner Report link
+
+### Server checks
+- `/api/health` tells you the server is running
+- `/api/hours` says whether the café is open (8 am to 8 pm, server time)
 
 ---
 
-## 🛠 Tech stack
+## API routes
 
-| Layer | Tool | Used for |
+| Method | Route | What it does |
 |---|---|---|
-| Framework | Next.js 16 (Pages Router) | Pages and API routes in one project |
-| UI | React 19 | Components and state |
-| Language | TypeScript | Types for frontend and backend |
-| Database | PostgreSQL | Menu, orders and order lines |
-| ORM | Prisma 7 with `@prisma/adapter-pg` | Queries, migrations, transactions |
-| Styling | Plain CSS | `styles/globals.css` |
+| GET | `/api/health` | Server check |
+| GET | `/api/hours` | Server time and whether the café is open |
+| GET | `/api/menu` | List the menu |
+| POST | `/api/menu` | Add an item (201 / 400 / 409) |
+| GET | `/api/menu/[id]` | One item (400 / 404) |
+| PATCH | `/api/menu/[id]` | Switch an item on or off with `{ "available": true }` |
+| GET | `/api/orders` | List orders, newest first |
+| POST | `/api/orders` | Place an order (400 on bad input or not enough stock) |
+| GET | `/api/orders/[id]` | One order with its lines |
+| PATCH | `/api/orders/[id]` | Mark `PAID` or `CANCELLED` (only from OPEN) |
+| GET | `/api/orders/[id]/receipt` | Text receipt |
+| GET | `/api/report` | Text owner report |
 
----
+Example bodies:
 
-## 🔁 How it works
+```json
+POST /api/menu
+{ "name": "Tea", "price": 30, "category": "drink" }
 
-```mermaid
-flowchart LR
-    A[React] -- "fetch (JSON)" --> B[Next.js API routes]
-    B -- validate --> C[Prisma]
-    C --> D[(PostgreSQL)]
+POST /api/orders
+{ "customer": "Meena", "items": [{ "itemId": 1, "qty": 2 }] }
+
+PATCH /api/orders/1
+{ "status": "PAID" }
 ```
 
 ---
 
-## 🌐 API
+## Tech stack
 
-| Route | Methods |
+| Part | Tool |
 |---|---|
-| `/api/menu` | GET (`category`, `search`), POST |
-| `/api/menu/[id]` | GET, PUT, PATCH, DELETE (needs `x-cafe-key`) |
-| `/api/orders` | GET (`status`), POST |
-| `/api/orders/[id]` | GET, PATCH |
-| `/api/orders/[id]/receipt` | GET |
-| `/api/stats`, `/api/report` | GET |
-| `/api/health`, `/api/hours` | GET |
-| `/api/inspect` | any (practice route) |
+| Framework | Next.js 16 (Pages Router) |
+| Language | TypeScript |
+| Database | PostgreSQL |
+| ORM | Prisma 7 |
+| Frontend | React 19, plain CSS |
 
 ---
 
-## 🚀 Getting started
+## Database
 
-You need **Node.js 20.19 or newer** and **PostgreSQL** running locally.
+Three tables:
+
+- **MenuItem**: name (unique), price, category, available, stock
+- **Order**: customer, status (OPEN / PAID / CANCELLED), total
+- **OrderItem**: one line of an order (name and price copied at order time, qty)
+
+Prices are whole rupees (integers).
+
+---
+
+## Project structure
+
+```text
+cafedesk/
+├── components/        MenuForm, MenuList, OrderForm, OrderList
+├── lib/               prisma.ts (shared database connection), checkItem.ts (menu input checks)
+├── pages/
+│   ├── index.tsx      the dashboard
+│   └── api/           health, hours, menu, orders, report
+├── prisma/            schema.prisma and migrations
+├── styles/globals.css
+└── types/             shapes used by the frontend
+```
+
+---
+
+## Getting started
+
+You need Node.js 20+ and PostgreSQL running locally.
 
 ```bash
 npm install
-
-# create a database called cafedesk, then add this to a .env file:
+# create a database called cafedesk, then put its address in .env
 # DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@localhost:5432/cafedesk"
-
-npx prisma migrate dev     # creates the tables
-npx prisma generate        # creates the Prisma client
+npx prisma migrate dev
 npm run dev
 ```
 
-Open <http://localhost:3000>. Run `npx prisma studio` to look inside the database.
+Open http://localhost:3000. Use `npx prisma studio` to look inside the database.
 
 ---
 
-## ⚠️ Known limitations
+## Known limitations (on purpose)
 
-No login (only delete is protected), stock can go wrong if two orders or cancellations arrive at the same moment, and there is no pagination or testing yet.
+- No login: anyone who can open the page can use it.
+- Stock is checked before the order is saved, not inside the transaction. Two people ordering the last item at the exact same moment could both succeed. Fine for one person on localhost.
+- The menu can only be switched on or off. Editing a name or price, and deleting items, are not supported.
+- Receipts and the report are plain text, not PDF.
+- Local practice setup: no hosting, no backups.

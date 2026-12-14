@@ -14,14 +14,17 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method === "POST") {
     const { name, price, category } = req.body || {};
 
+    // initial value validation if not given
     if (name === undefined || price === undefined) {
       return res.status(400).json({ error: "name and price are required" });
     }
+    // 2nd validation
     const error = checkItem(name, price, category);
     if (error) return res.status(400).json({ error });
 
     try {
       const item = await prisma.menuItem.create({
+        // def catagory drink, if not selected via dropdown
         data: { name: name.trim(), price, category: category ?? "drink" },
       });
       return res.status(201).json({ item });

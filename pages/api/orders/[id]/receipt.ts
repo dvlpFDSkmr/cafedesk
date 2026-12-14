@@ -23,6 +23,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   }
   text += `\nTOTAL: Rs ${order.total}\n`;
 
+  // send data as text
   res.setHeader("Content-Type", "text/plain; charset=utf-8");
   return res.status(200).send(text);
 }
