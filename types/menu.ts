@@ -7,16 +7,9 @@ export type MenuItem = {
   stock: number; // how many left
 };
 
-export type Stats = {
-  orders: number;
-  open: number;
-  paid: number;
-  revenue: number;
-};
-
 export type Order = {
   id: number;
   customer: string;
-  status: string;
+  status: "OPEN" | "PAID" | "CANCELLED";
   total: number;
 };

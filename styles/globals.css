@@ -12,10 +12,14 @@ h1 {
   color: rgb(30, 23, 112);
 }
 
+.tagline {
+  font-style: italic;
+}
+
 .stats {
   display: flex;
   gap: 10px;
-  margin-bottom: 10px;
+  margin: 16px 0 10px;
 }
 
 .stat {
@@ -89,6 +93,11 @@ button {
   color: white;
   border: none;
   cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .light {

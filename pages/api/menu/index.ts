@@ -1,4 +1,4 @@
-import { Prisma, Category } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { checkItem } from "@/lib/checkItem";
 import { prisma } from "@/lib/prisma";
 import type { NextApiRequest, NextApiResponse } from "next";
