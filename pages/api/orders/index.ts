@@ -10,45 +10,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   // POST body: { "customer": "Meena", "items": [{ "itemId": 1, "qty": 2 }] }
   if (req.method === "POST") {
-    const { customer, items } = req.body || {};
-
-    if (typeof customer !== "string" || customer.trim() === "" || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: "customer and items are required" });
-    }
-
-    const lines = [];
-    const used: number[] = [];
+    const { customer, items } = req.body;
     let total = 0;
+    const lines = [];
 
-    // the server reads the real price, the client never sends it
     for (const wanted of items) {
-      const itemId = Number(wanted?.itemId);
-      const qty = Number(wanted?.qty);
+      const item = await prisma.menuItem.findUnique({ where: { id: wanted.itemId } });
+      if (!item) return res.status(400).json({ error: "Item not found" });
 
-      if (!Number.isInteger(itemId) || !Number.isInteger(qty) || qty < 1 || used.includes(itemId)) {
-        return res.status(400).json({ error: "Each item needs a different itemId and a qty of 1 or more" });
-      }
-      used.push(itemId);
-
-      const item = await prisma.menuItem.findUnique({ where: { id: itemId } });
-      if (!item || !item.available) {
-        return res.status(400).json({ error: `Item ${itemId} is not available` });
-      }
-      if (qty > item.stock) {
-        return res.status(400).json({ error: `Only ${item.stock} ${item.name} left` });
-      }
-
-      lines.push({ menuItemId: item.id, name: item.name, price: item.price, qty });
-      total += item.price * qty;
+      lines.push({ menuItemId: item.id, name: item.name, price: item.price, qty: wanted.qty });
+      total += item.price * wanted.qty;
     }
 
-    // $transaction = save the order AND reduce stock together, or do neither
-    const [order] = await prisma.$transaction([
-      prisma.order.create({ data: { customer: customer.trim(), total, items: { create: lines } } }),
-      ...lines.map((line) =>
-        prisma.menuItem.update({ where: { id: line.menuItemId }, data: { stock: { decrement: line.qty } } })
-      ),
-    ]);
+    const order = await prisma.order.create({
+      data: { customer, total, items: { create: lines } },
+    });
 
     return res.status(201).json({ order });
   }

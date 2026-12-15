@@ -12,6 +12,7 @@ export default function OrderList({ orders, onSaved }: Props) {
       return;
     }
 
+    // client is communicating to the server generally with JSON format
     const response = await fetch(`/api/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
